@@ -340,11 +340,15 @@ function memoryStructBody(c, indent, exactOptional, recursive) {
   return `Schema.Struct({\n` + tagLine + `\n` + indent + `  value: ` + schemaExpr(fields, indent + "  ", exactOptional, recursive) + `,\n` + indent + `})`;
 }
 
+function memoryTarget(c, exactOptional, recursive) {
+  return `Schema.toType(` + memoryStructBody(c, "    ", exactOptional, recursive) + `)`;
+}
+
 function externalCase(constName, c, exactOptional, recursive) {
   let wire = wireTag(c);
   let wireKey = quoteKey(wire);
   let payloadExpr = schemaExpr(c.payload, "  ", exactOptional, recursive);
-  let memory = memoryStructBody(c, "    ", exactOptional, recursive);
+  let memory = memoryTarget(c, exactOptional, recursive);
   let match = c.payload;
   let match$1;
   let exit = 0;
@@ -389,7 +393,7 @@ function internalTransformCase(constName, c, tagField, exactOptional, recursive)
     let fields$1 = fields._0;
     wireFields = fields$1.length > 0 ? "\n" + structFields(fields$1, "", exactOptional, recursive) : "";
   }
-  let memory = memoryStructBody(c, "    ", exactOptional, recursive);
+  let memory = memoryTarget(c, exactOptional, recursive);
   return `const ` + constName + ` = Schema.Struct({
   ` + tagKey + `: Schema.Literal('` + wire + `'),` + wireFields + `
 }).pipe(
@@ -505,6 +509,7 @@ export {
   tsCaseType,
   recursiveTypeDecls,
   memoryStructBody,
+  memoryTarget,
   externalCase,
   internalTransformCase,
   plainTaggedCase,

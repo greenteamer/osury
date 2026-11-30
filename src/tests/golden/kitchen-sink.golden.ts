@@ -118,10 +118,10 @@ const _MarkShine = Schema.Struct({
   }),
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('Shine'),
       target: Schema.String,
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ Shine }) => ({ _tag: 'Shine' as const, ...Shine })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ Shine: rest })),
@@ -135,10 +135,10 @@ const _MarkTint = Schema.Struct({
   }),
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('Tint'),
       level: Schema.Int,
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ Tint }) => ({ _tag: 'Tint' as const, ...Tint })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ Tint: rest })),
@@ -270,10 +270,10 @@ const _IssueLoopOrIssueBrokenLinkLoopFound = Schema.Struct({
   path: Schema.Array(Schema.String),
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('LoopFound'),
       path: Schema.Array(Schema.String),
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ kind: _k, ...rest }) => ({ _tag: 'LoopFound' as const, ...rest })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ kind: 'loop_found' as const, ...rest })),
@@ -287,11 +287,11 @@ const _IssueLoopOrIssueBrokenLinkBrokenLink = Schema.Struct({
   to: Schema.String,
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('BrokenLink'),
       from: Schema.String,
       to: Schema.String,
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ kind: _k, ...rest }) => ({ _tag: 'BrokenLink' as const, ...rest })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ kind: 'broken_link' as const, ...rest })),
@@ -307,10 +307,10 @@ const _IssueLoopFound = Schema.Struct({
   path: Schema.Array(Schema.String),
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('LoopFound'),
       path: Schema.Array(Schema.String),
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ kind: _k, ...rest }) => ({ _tag: 'LoopFound' as const, ...rest })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ kind: 'loop_found' as const, ...rest })),
@@ -324,11 +324,11 @@ const _IssueBrokenLink = Schema.Struct({
   to: Schema.String,
 }).pipe(
   Schema.decodeTo(
-    Schema.Struct({
+    Schema.toType(Schema.Struct({
       _tag: Schema.Literal('BrokenLink'),
       from: Schema.String,
       to: Schema.String,
-    }),
+    })),
     {
       decode: SchemaGetter.transform(({ kind: _k, ...rest }) => ({ _tag: 'BrokenLink' as const, ...rest })),
       encode: SchemaGetter.transform(({ _tag: _t, ...rest }) => ({ kind: 'broken_link' as const, ...rest })),

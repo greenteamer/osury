@@ -82,3 +82,4 @@ src/tests/golden/*
 # The synthetic spec is ours and carries no business data — its goldens are
 # committed, and they are the only byte-level regression guard CI can run.
 !src/tests/golden/kitchen-sink.*
+.ts-nested-union-check/

@@ -269,12 +269,21 @@ let memoryStructBody = (c: IR.irVariantCase, ~indent: string, ~exactOptional: bo
   }
 }
 
+// Target side of a tag-renaming decodeTo. The source struct has already
+// decoded every field, so the target must be type-only: a target built from
+// the field codecs would decode them a second time, and a nested union with a
+// renamed tag would then see its memory form (`_tag: 'X'`) where it expects
+// the wire form (`kind: 'x'`). At type level decodeTo matches the source's
+// Type against the target's Encoded, which only toType makes equal.
+let memoryTarget = (c: IR.irVariantCase, ~exactOptional: bool, ~recursive: string => bool): string =>
+  `Schema.toType(${memoryStructBody(c, ~indent="    ", ~exactOptional, ~recursive)})`
+
 // Externally-tagged case: wire { Ctor: {...} } ↔ memory { _tag: 'Ctor', ... }
 let externalCase = (constName: string, c: IR.irVariantCase, ~exactOptional: bool, ~recursive: string => bool): string => {
   let wire = wireTag(c)
   let wireKey = quoteKey(wire)
   let payloadExpr = schemaExpr(c.payload, ~indent="  ", ~exactOptional, ~recursive)
-  let memory = memoryStructBody(c, ~indent="    ", ~exactOptional, ~recursive)
+  let memory = memoryTarget(c, ~exactOptional, ~recursive)
   let (decode, encode) = switch c.payload {
   | InlineRecord(_) =>
     isValidIdent(wire)
@@ -319,7 +328,7 @@ let internalTransformCase = (
     "\n" ++ structFields(fields, ~indent="", ~exactOptional, ~recursive)
   | _ => ""
   }
-  let memory = memoryStructBody(c, ~indent="    ", ~exactOptional, ~recursive)
+  let memory = memoryTarget(c, ~exactOptional, ~recursive)
   `const ${constName} = Schema.Struct({
   ${tagKey}: Schema.Literal('${wire}'),${wireFields}
 }).pipe(
